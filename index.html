@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://*.ts.net https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<title>Trang chờ</title>
+<link rel="stylesheet" href="trang.css">
+<main>
+  <div><h1 id="t">Đang kiểm tra máy</h1><p class="mute" id="p" role="status">Chờ một chút.</p></div>
+  <form id="f" hidden><label>Đường link đầy đủ của bạn<input id="l" type="url" autocomplete="off" spellcheck="false" placeholder="https://…"></label><button class="main">Mở</button></form>
+  <button class="main" id="b" hidden>Bật máy</button>
+  <ol id="s" hidden><li>Gửi lệnh bật</li><li>Chờ máy khởi động</li><li>Mở trang đăng nhập</li></ol>
+  <button class="link" id="d" hidden>Mở thẳng trang điều khiển</button>
+  <p class="bad" id="e" role="alert"></p>
+  <noscript><p class="bad">Trang này cần bật JavaScript trong trình duyệt.</p></noscript>
+</main>
+<script src="trang.js"></script>
