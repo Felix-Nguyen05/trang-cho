@@ -5,10 +5,12 @@ const $ = i => document.getElementById(i), KEY = /^[A-Za-z0-9_-]{22}$/, INFO = n
 const keyOf = s => { const k = (s.includes('#') ? s.slice(s.indexOf('#') + 1) : s).trim(); return KEY.test(k) ? k : ''; };
 const wait = ms => new Promise(r => setTimeout(r, ms)), WAIT = 10 * 60e3;
 let key = '', data = null, round = 0;
+// Trình duyệt nhớ đường link sau lần mở đúng đầu tiên, nên lần sau chỉ cần mở địa chỉ trang này.
+const saved = { get: () => { try { return keyOf(localStorage.getItem('link') || ''); } catch { return ''; } }, set: k => { try { k ? localStorage.setItem('link', k) : localStorage.removeItem('link'); } catch { /* trình duyệt không cho lưu */ } } };
 
 function show(title, text, error = '') { $('t').textContent = title; $('p').textContent = text; $('e').textContent = error; }
 function steps(n) { $('s').hidden = n < 0; [...$('s').children].forEach((li, i) => { li.className = i < n ? 'ok' : i === n ? 'now' : ''; }); }
-function askLink(error) { show('Trang chờ', 'Dán đường link của bạn để tiếp tục.', error); steps(-1); $('b').hidden = $('d').hidden = true; $('f').hidden = false; $('l').focus(); }
+function askLink(error) { show('Trang chờ', 'Dán đường link riêng của bạn. Trình duyệt này sẽ nhớ cho lần sau.', error); steps(-1); $('b').hidden = $('d').hidden = true; $('f').hidden = false; $('l').focus(); }
 
 async function openBox(k) {
   const r = await fetch('khoa-nut.txt', { cache: 'no-store' });
@@ -70,7 +72,7 @@ $('b').onclick = async () => {
 
 async function start(k) {
   const me = ++round; key = k; $('f').hidden = $('b').hidden = $('d').hidden = true; steps(-1); show('Đang kiểm tra máy', 'Chờ một chút.');
-  try { data = await openBox(k); } catch (e) { return askLink(e.name === 'OperationError' ? 'Đường link không đúng. Hãy dán lại nguyên đường link của bạn.' : e.message === 'chưa cài' ? 'Trang chờ chưa được cài xong.' : 'Không đọc được dữ liệu của trang. Hãy tải lại.'); }
+  try { data = await openBox(k); saved.set(k); } catch (e) { if (e.name === 'OperationError' && saved.get() === k) saved.set(''); return askLink(e.name === 'OperationError' ? 'Đường link không đúng. Hãy dán lại nguyên đường link của bạn.' : e.message === 'chưa cài' ? 'Trang chờ chưa được cài xong.' : 'Không đọc được dữ liệu của trang. Hãy tải lại.'); }
   if (await up()) return enter();
   if (me !== round) return;
   const luc = +sessionStorage.getItem('luc') || 0;
@@ -81,5 +83,5 @@ async function start(k) {
 
 $('f').onsubmit = e => { e.preventDefault(); const k = keyOf($('l').value); $('l').value = ''; if (!k) return askLink('Đường link thiếu phần sau dấu #.'); history.replaceState(null, '', '#' + k); start(k); };
 $('d').onclick = () => go();
-const first = () => { const k = keyOf(location.hash); k ? start(k) : askLink(''); };
+const first = () => { const k = keyOf(location.hash) || saved.get(); k ? start(k) : askLink(''); };
 addEventListener('hashchange', first); first();
